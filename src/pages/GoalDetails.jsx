@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { generateTasks } from '../api/generateTasks.js'
 import { getGoalById } from '../storage/goals.js'
@@ -16,6 +16,14 @@ export default function GoalDetails() {
   const [tasks, setTasks] = useState(() => getTasksByGoalId(id))
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [toastMessage, setToastMessage] = useState('')
+
+  // Toast сам скрывается через 3 секунды
+  useEffect(() => {
+    if (!toastMessage) return
+    const timer = setTimeout(() => setToastMessage(''), 3000)
+    return () => clearTimeout(timer)
+  }, [toastMessage])
 
   if (!goal) {
     return (
@@ -48,6 +56,7 @@ export default function GoalDetails() {
 
       replaceTasksForGoal(goal.id, savedTasks)
       setTasks(savedTasks)
+      setToastMessage(`Готово! Сгенерировано задач: ${savedTasks.length}`)
     } catch (error) {
       // Показываем текст ошибки в интерфейсе, а не падаем белым экраном
       setErrorMessage(error.message || 'Не получилось сгенерировать задачи.')
@@ -74,7 +83,7 @@ export default function GoalDetails() {
           type="button"
           onClick={handleGenerate}
           disabled={isLoading}
-          className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+          className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300 transition-colors"
         >
           {isLoading ? 'Генерация…' : 'Сгенерировать задачи'}
         </button>
@@ -101,7 +110,7 @@ export default function GoalDetails() {
           {tasks.map((task) => (
             <li
               key={task.id}
-              className="flex items-start gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3"
+              className="flex items-start gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 transition-colors"
             >
               <input
                 id={`task-${task.id}`}
@@ -112,13 +121,19 @@ export default function GoalDetails() {
               />
               <label
                 htmlFor={`task-${task.id}`}
-                className={task.completed ? 'text-slate-400 line-through' : ''}
+                className={task.completed ? 'text-slate-400 line-through transition-all' : 'transition-all'}
               >
                 {task.title}
               </label>
             </li>
           ))}
         </ul>
+      )}
+
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 rounded-lg bg-slate-900 px-4 py-3 text-white shadow-lg animate-[fadeIn_0.2s_ease-in]">
+          {toastMessage}
+        </div>
       )}
     </section>
   )
