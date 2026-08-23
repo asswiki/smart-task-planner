@@ -2,29 +2,32 @@ import { Link } from 'react-router-dom'
 import { getGoals } from '../storage/goals.js'
 
 export default function Home() {
-  // Читаем цели при каждом рендере страницы (после возврата с /new список обновится)
   const goals = getGoals()
 
   return (
     <section>
-      <h1 className="text-2xl font-semibold">Мои цели</h1>
+      <h1 className="text-2xl font-semibold text-white">Мои цели</h1>
 
       {goals.length === 0 ? (
-        <p className="mt-4 text-slate-600">
-          Пока нет целей.{' '}
-          <Link to="/new" className="text-blue-600 underline">
-            Создать первую
+        <div className="mt-8 rounded-2xl border border-dashed border-slate-700 bg-slate-900 px-6 py-12 text-center">
+          <div className="text-4xl">🎯</div>
+          <p className="mt-3 text-slate-400">Пока нет целей</p>
+          <Link
+            to="/new"
+            className="mt-4 inline-block rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white transition-colors hover:bg-indigo-500"
+          >
+            Создать первую цель
           </Link>
-        </p>
+        </div>
       ) : (
-        <ul className="mt-4 space-y-2">
+        <ul className="mt-6 space-y-3">
           {goals.map((goal) => (
             <li key={goal.id}>
               <Link
                 to={`/goals/${goal.id}`}
-                className="block rounded-lg border border-slate-200 bg-white px-4 py-3 hover:border-blue-300 hover:bg-blue-50"
+                className="block rounded-xl border border-slate-800 bg-slate-900 px-5 py-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-500 hover:shadow-lg hover:shadow-indigo-950"
               >
-                {goal.title}
+                <span className="font-medium text-slate-100">{goal.title}</span>
               </Link>
             </li>
           ))}
