@@ -1,8 +1,20 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getGoals } from '../storage/goals.js'
+import { getGoals, deleteGoal } from '../storage/goals.js'
 
 export default function Home() {
-  const goals = getGoals()
+  const [goals, setGoals] = useState(() => getGoals())
+
+  function handleDelete(event, goalId, goalTitle) {
+    event.preventDefault() // чтобы клик по кнопке не переходил по ссылке карточки
+    event.stopPropagation()
+
+    const confirmed = window.confirm(`Удалить цель "${goalTitle}"? Это действие нельзя отменить.`)
+    if (!confirmed) return
+
+    const updatedGoals = deleteGoal(goalId)
+    setGoals(updatedGoals)
+  }
 
   return (
     <section>
@@ -25,9 +37,17 @@ export default function Home() {
             <li key={goal.id}>
               <Link
                 to={`/goals/${goal.id}`}
-                className="block rounded-xl border border-slate-800 bg-slate-900 px-5 py-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-500 hover:shadow-lg hover:shadow-indigo-950"
+                className="group flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900 px-5 py-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-500 hover:shadow-lg hover:shadow-indigo-950"
               >
                 <span className="font-medium text-slate-100">{goal.title}</span>
+                <button
+                  type="button"
+                  onClick={(event) => handleDelete(event, goal.id, goal.title)}
+                  className="ml-4 rounded-lg px-3 py-1.5 text-sm text-slate-500 opacity-0 transition-opacity hover:bg-red-950 hover:text-red-300 group-hover:opacity-100"
+                  aria-label={`Удалить цель ${goal.title}`}
+                >
+                  🗑 Удалить
+                </button>
               </Link>
             </li>
           ))}

@@ -29,3 +29,11 @@ export function addGoal(goal) {
 export function getGoalById(id) {
   return getGoals().find((goal) => goal.id === id) ?? null
 }
+
+/** Удаляет цель по id и сохраняет обновлённый список обратно в localStorage. */
+export function deleteGoal(id) {
+  const goals = getGoals()
+  const updatedGoals = goals.filter((goal) => goal.id !== id)
+  localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify(updatedGoals))
+  return updatedGoals
+}
